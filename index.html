@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayush Narayan Singh — Game Design, Interactive Dev & UI/UX Portfolio</title>
+
+  <!-- Google Fonts: Space Grotesk (Display), Plus Jakarta Sans (Body), JetBrains Mono (HUD/Meta) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#07070D',
+            surface: '#10101C',
+            elevated: '#171728',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ambient-rgb: 139, 92, 246;
+    }
+
+    html, body {
+      background-color: #07070D;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #07070D; }
+    ::-webkit-scrollbar-thumb { background: #26263E; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8B5CF6; }
+
+    /* Glassmorphism utility */
+    .glass {
+      background: rgba(13, 13, 24, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Scroll-triggered reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Interactive Project Cards */
+    .dossier-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .dossier-card:hover {
+      border-color: var(--card-accent, #8B5CF6);
+      box-shadow: 0 24px 60px -18px var(--card-glow, rgba(139, 92, 246, 0.4));
+    }
+    .dossier-card.skill-matched {
+      border-color: #22D3EE !important;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.45), 0 0 40px rgba(34, 211, 238, 0.35) !important;
+    }
+
+    /* Live SVG Animations */
+    @keyframes orbitSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes orbitReverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes diverSwim {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(22px, -10px); }
+    }
+    @keyframes echoDash {
+      0% { stroke-dashoffset: 64; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes scanLaser {
+      0% { transform: translateY(-10px); opacity: 0.25; }
+      50% { opacity: 0.9; }
+      100% { transform: translateY(155px); opacity: 0.25; }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .anim-orbit { animation: orbitSlow 22s linear infinite; transform-origin: center; }
+    .anim-orbit-rev { animation: orbitReverse 16s linear infinite; transform-origin: center; }
+    .anim-gear { animation: orbitSlow 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-gear-rev { animation: orbitReverse 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-diver { animation: diverSwim 4s ease-in-out infinite; }
+    .anim-echo-dash { stroke-dasharray: 8 6; animation: echoDash 2.2s linear infinite; }
+    .anim-laser { animation: scanLaser 3s ease-in-out infinite; }
+    .anim-float { animation: floatSoft 4.2s ease-in-out infinite; }
+
+    /* Radial Energy Ring Burst on Card Open */
+    @keyframes energyBurst {
+      0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.95; border-width: 6px; }
+      100% { transform: translate(-50%, -50%) scale(5.5); opacity: 0; border-width: 1px; }
+    }
+    .energy-ring {
+      position: fixed;
+      width: 120px;
+      height: 120px;
+      border-radius: 9999px;
+      border-style: solid;
+      pointer-events: none;
+      z-index: 60;
+      animation: energyBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* FLIP Modal Transitions */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-stagger > * {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-stagger.revealed > * {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .modal-stagger.revealed > *:nth-child(1) { transition-delay: 0.05s; }
+    .modal-stagger.revealed > *:nth-child(2) { transition-delay: 0.10s; }
+    .modal-stagger.revealed > *:nth-child(3) { transition-delay: 0.15s; }
+    .modal-stagger.revealed > *:nth-child(4) { transition-delay: 0.20s; }
+    .modal-stagger.revealed > *:nth-child(5) { transition-delay: 0.25s; }
+
+    /* Subaru Glitch / Rewind Flash */
+    @keyframes glitchFlash {
+      0% { filter: hue-rotate(0deg) contrast(1); transform: translate(0, 0); }
+      20% { filter: hue-rotate(90deg) contrast(1.8); transform: translate(-6px, 2px); }
+      40% { filter: hue-rotate(-90deg) saturate(2.5); transform: translate(6px, -2px); }
+      65% { filter: invert(0.15) contrast(1.4); transform: translate(-3px, 0); }
+      100% { filter: none; transform: translate(0, 0); }
+    }
+    .glitch-reset {
+      animation: glitchFlash 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Rewind Footer Icon Spin */
+    @keyframes rewindSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-360deg); }
+    }
+    .rewinding svg { animation: rewindSpin 0.65s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    /* Skill Pill Active State */
+    .skill-pill.active-skill {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: #22D3EE;
+      color: #FFFFFF;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-violet-500/30 selection:text-violet-200">
+
+  <!-- ==================== 1. FIXED FULL-SCREEN LIVE INTERACTIVE CANVAS ==================== -->
+  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Scroll-Reactive Ambient Glow Orbs -->
+  <div id="ambientOrbTop" class="fixed -top-40 -left-40 w-[34rem] h-[34rem] rounded-full blur-[150px] pointer-events-none z-0 transition-colors duration-1000" style="background: rgba(139, 92, 246, 0.16);"></div>
+  <div id="ambientOrbBottom" class="fixed -bottom-40 -right-40 w-[34rem] h-[34rem] rounded-full blur-[150px] pointer-events-none z-0 transition-colors duration-1000" style="background: rgba(13, 148, 136, 0.12);"></div>
+
+  <!-- ==================== 2. STICKY GLASSMORPHISM NAVBAR ==================== -->
+  <nav class="fixed top-0 inset-x-0 z-40 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#hero" class="flex items-center gap-3 group shrink-0">
+        <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="18" r="16" stroke="#C4B5FD" stroke-opacity="0.35" stroke-width="1.5" />
+          <circle cx="18" cy="18" r="10.5" stroke="#8B5CF6" stroke-width="2" class="group-hover:stroke-cyan-400 transition-colors" />
+          <circle cx="18" cy="18" r="4.5" fill="#F8FAFC" />
+        </svg>
+        <span class="font-mono text-sm font-bold tracking-widest text-white">ANS <span class="text-violet-400">//</span> 2026</span>
+      </a>
+
+      <!-- Nav Links -->
+      <div class="hidden lg:flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-slate-300">
+        <a href="#games" class="hover:text-teal-300 transition-colors">Game Worlds</a>
+        <a href="#ai-core" class="hover:text-cyan-300 transition-colors">AI Core</a>
+        <a href="#uiux-lab" class="hover:text-indigo-300 transition-colors">UI/UX Lab</a>
+        <a href="#toolkit" class="hover:text-violet-300 transition-colors">Toolkit</a>
+        <a href="#journey" class="hover:text-amber-300 transition-colors">Journey</a>
+        <a href="#connect" class="hover:text-white transition-colors">Connect</a>
+      </div>
+
+      <!-- Interactive Live Background Controls -->
+      <div class="flex items-center gap-2">
+        <button id="sonarPulseBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[11px] font-mono font-semibold text-cyan-200 transition-all" title="Trigger Sonar Pulse Ripple">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+          <span class="hidden sm:inline">Sonar Pulse</span>
+        </button>
+        <button id="intensityBtn" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-mono text-slate-300 transition-all" title="Switch Background Particle Intensity">
+          FX: <span id="intensityLabel" class="text-violet-300 font-bold">MED</span>
+        </button>
+        <button id="mobileMenuBtn" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-white/10 bg-[#0B0B15]/95 px-4 py-3 space-y-1.5 font-mono text-xs uppercase">
+      <a href="#games" class="block px-3 py-2 rounded-lg text-teal-200 hover:bg-white/10">02 // Game Worlds</a>
+      <a href="#ai-core" class="block px-3 py-2 rounded-lg text-cyan-200 hover:bg-white/10">03 // AI Core</a>
+      <a href="#uiux-lab" class="block px-3 py-2 rounded-lg text-indigo-200 hover:bg-white/10">04 // UI/UX Lab</a>
+      <a href="#toolkit" class="block px-3 py-2 rounded-lg text-violet-200 hover:bg-white/10">05 // Toolkit &amp; Journey</a>
+      <a href="#connect" class="block px-3 py-2 rounded-lg text-white hover:bg-white/10">06 // Connect</a>
+    </div>
+  </nav>
+
+  <!-- ==================== 3. FIXED LIVE GAME-HUD TELEMETRY PILL ==================== -->
+  <aside id="hudTelemetry" class="fixed bottom-4 right-4 sm:top-20 sm:bottom-auto sm:right-6 z-30 glass border border-white/15 rounded-2xl px-3.5 py-2.5 shadow-2xl pointer-events-none select-none min-w-[205px]">
+    <div class="flex items-center justify-between gap-3">
+      <span id="hudSection" class="font-mono text-[10px] font-bold tracking-wider text-violet-300">01 // PROFILE</span>
+      <span id="hudScrollPct" class="font-mono text-[10px] text-slate-400">0%</span>
+    </div>
+    <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden my-1.5">
+      <div id="hudScrollBar" class="h-full bg-violet-500 transition-all duration-150" style="width: 0%;"></div>
+    </div>
+    <div class="flex items-center justify-between font-mono text-[9.5px] text-slate-400">
+      <span>PTR: <span id="hudCoords" class="text-slate-200">000, 000</span></span>
+      <span class="flex items-center gap-1 text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>60FPS</span>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <main class="relative z-10">
+
+    <!-- ==================== SECTION 01: HERO ==================== -->
+    <section id="hero" data-hud="01 // PROFILE" data-rgb="139, 92, 246" class="min-h-screen flex items-center pt-24 pb-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <!-- Hero Left -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass border border-emerald-400/30">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="font-mono text-[11px] text-emerald-200 tracking-wide">SYSTEM STATUS: OPEN FOR OPPORTUNITIES</span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-white">
+              Ayush Narayan Singh
+              <span class="block text-2xl sm:text-3xl lg:text-4xl font-semibold mt-2 text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-cyan-300 to-teal-300">
+                Game Designer, Interactive Developer &amp; UI/UX Designer.
+              </span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+              <strong class="text-white">A little bit of logic. A lot of curiosity.</strong> B.Tech Computer Science &amp; Engineering student at SRM Institute of Science and Technology (2023–2027) crafting temporal puzzles, narrative game loops, AI-driven HUDs, and clean digital products.
+            </p>
+
+            <!-- Quick-Jump Buttons -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-2">
+              <a href="#games" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-mono text-xs font-bold shadow-lg shadow-teal-500/25 transition-all hover:-translate-y-0.5">
+                02 // Explore Game Worlds
+              </a>
+              <a href="https://darksidedguy.github.io/Subarus-Infinite-Mondays/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold shadow-lg shadow-amber-500/25 transition-all hover:-translate-y-0.5">
+                Play Subaru's Infinite Mondays ↗
+              </a>
+              <a href="#uiux-lab" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-mono text-xs font-bold shadow-lg shadow-violet-600/25 transition-all hover:-translate-y-0.5">
+                04 // UI/UX Design Lab
+              </a>
+              <a href="#ai-core" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl glass hover:bg-white/10 border border-white/15 text-cyan-200 font-mono text-xs font-semibold transition-all">
+                03 // AI Core
+              </a>
+            </div>
+
+            <p class="font-mono text-[11px] text-slate-500 pt-1">
+              // Click anywhere on the background to emit a bioluminescent sonar ripple
+            </p>
+          </div>
+
+          <!-- Hero Right: Live 3D-Tilting Orbiting Concentric Rings -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div id="heroRingsWrap" class="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center transition-transform duration-200 ease-out" style="transform-style: preserve-3d;">
+              <svg viewBox="0 0 380 380" class="w-full h-full drop-shadow-[0_0_55px_rgba(139,92,246,0.4)]">
+                <defs>
+                  <radialGradient id="coreAura" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.38" />
+                    <stop offset="100%" stop-color="#07070D" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="190" cy="190" r="185" fill="url(#coreAura)" />
+                <!-- Outer Orbit Ring -->
+                <g class="anim-orbit">
+                  <circle cx="190" cy="190" r="154" fill="#C4B5FD" fill-opacity="0.08" stroke="#C4B5FD" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="18 10" />
+                  <circle cx="190" cy="36" r="5" fill="#22D3EE" />
+                  <circle cx="190" cy="344" r="4" fill="#F43F5E" />
+                </g>
+                <!-- Mid Orbit Ring -->
+                <g class="anim-orbit-rev">
+                  <circle cx="190" cy="190" r="106" fill="#8B5CF6" fill-opacity="0.25" stroke="#A78BFA" stroke-width="2" stroke-dasharray="40 12" />
+                  <circle cx="296" cy="190" r="5" fill="#F59E0B" />
+                </g>
+                <!-- Core -->
+                <circle cx="190" cy="190" r="48" fill="#F8FAFC" />
+                <text x="190" y="195" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#07070D">ANS</text>
+              </svg>
+
+              <!-- Floating Parallax Chips -->
+              <div class="anim-float absolute top-4 -left-2 px-3 py-2 rounded-xl glass border border-teal-400/35 shadow-xl">
+                <p class="font-mono text-[11px] font-bold text-teal-200">2 Original Games</p>
+                <p class="text-[10px] text-slate-400">Echo//Shift &amp; Subaru</p>
+              </div>
+              <div class="anim-float absolute bottom-6 -right-2 px-3 py-2 rounded-xl glass border border-violet-400/35 shadow-xl" style="animation-delay: 1.2s;">
+                <p class="font-mono text-[11px] font-bold text-violet-200">4 UI/UX Systems</p>
+                <p class="text-[10px] text-slate-400">Figma • Web • Mobile</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02: GAME IDEAS & INTERACTIVE WORLDS ==================== -->
+    <section id="games" data-hud="02 // GAME WORLDS" data-rgb="13, 148, 136" class="py-24 border-t border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 reveal">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-400/30 font-mono text-[11px] text-teal-200 uppercase tracking-widest mb-3">
+            02 // GAME IDEAS &amp; INTERACTIVE WORLDS
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Cinematic Game Dossiers</h2>
+          <p class="text-slate-400 mt-2 max-w-2xl">Dedicated showcase of original playable game mechanics, temporal puzzles, and branching time-loop narratives. Click either dossier to launch its interactive experience.</p>
+        </div>
+
+        <div id="gamesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-8"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03: AI & WEB ENGINEERING ==================== -->
+    <section id="ai-core" data-hud="03 // AI CORE" data-rgb="6, 182, 212" class="py-24 border-t border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 reveal">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 font-mono text-[11px] text-cyan-200 uppercase tracking-widest mb-3">
+            03 // AI &amp; WEB ENGINEERING
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Featured Technical Spotlight</h2>
+          <p class="text-slate-400 mt-2 max-w-2xl">Bridging deep-learning inference pipelines with real-time, high-contrast radiological web interfaces.</p>
+        </div>
+
+        <div id="aiSpotlightWrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04: UI/UX DESIGN & PRODUCT SYSTEMS ==================== -->
+    <section id="uiux-lab" data-hud="04 // UI/UX LAB" data-rgb="99, 102, 241" class="py-24 border-t border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 reveal">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 font-mono text-[11px] text-indigo-200 uppercase tracking-widest mb-3">
+            04 // UI/UX DESIGN &amp; PRODUCT SYSTEMS
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Studio Product &amp; Interface Lab</h2>
+          <p class="text-slate-400 mt-2 max-w-2xl">A completely separate studio showcase of mobile apps, e-commerce storefronts, and responsive web architectures crafted in Figma.</p>
+        </div>
+
+        <div id="uiuxGrid" class="grid grid-cols-1 md:grid-cols-2 gap-7"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: INTERACTIVE TOOLKIT, JOURNEY & CREDENTIALS ==================== -->
+    <section id="toolkit" data-hud="05 // TOOLKIT & JOURNEY" data-rgb="139, 92, 246" class="py-24 border-t border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
+
+        <!-- Interactive Skills Matrix -->
+        <div>
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-widest text-violet-400 mb-2">05A // INTERACTIVE CAPABILITIES</p>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Skills Matrix</h2>
+              <p class="text-slate-400 mt-2">Click any skill to illuminate matching projects across the portfolio with a cyan glow.</p>
+            </div>
+            <div id="skillStatusPill" class="font-mono text-xs px-4 py-2.5 rounded-xl glass border border-violet-400/30 text-violet-200">
+              Select a skill to highlight matching projects →
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Programming & OOP -->
+            <div class="reveal p-6 rounded-2xl glass border border-white/10 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-white">Programming, OOP &amp; Web</h3>
+                <span class="font-mono text-[10px] text-cyan-300 uppercase">CS Core</span>
+              </div>
+              <div id="skillsProg" class="flex flex-wrap gap-2"></div>
+            </div>
+            <!-- Game & Visual Design -->
+            <div class="reveal p-6 rounded-2xl glass border border-white/10 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-white">Game, UI/UX &amp; Visual Design</h3>
+                <span class="font-mono text-[10px] text-violet-300 uppercase">Creative Craft</span>
+              </div>
+              <div id="skillsDesign" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Experience & Journey Timeline -->
+        <div id="journey">
+          <div class="mb-10 reveal">
+            <p class="font-mono text-xs uppercase tracking-widest text-amber-400 mb-2">05B // EXPERIENCE &amp; LEADERSHIP</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">The Journey So Far</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="reveal p-5 rounded-2xl glass border border-white/10 hover:border-violet-400/40 transition-all">
+              <span class="font-mono text-[11px] text-violet-300">JAN 2026</span>
+              <h3 class="font-display text-lg font-bold text-white mt-1">CodeAlpha</h3>
+              <p class="font-mono text-xs text-slate-400">UI/UX Design Intern</p>
+              <p class="text-xs text-slate-300 mt-3 leading-relaxed">Independently designed the NuSchool learning platform from concept and flows to interactive Figma prototype.</p>
+            </div>
+            <div class="reveal p-5 rounded-2xl glass border border-white/10 hover:border-cyan-400/40 transition-all">
+              <span class="font-mono text-[11px] text-cyan-300">AUG 2025 – NOW</span>
+              <h3 class="font-display text-lg font-bold text-white mt-1">IEEE TEMS</h3>
+              <p class="font-mono text-xs text-slate-400">Design Co-head</p>
+              <p class="text-xs text-slate-300 mt-3 leading-relaxed">Design leadership, event posters, social media creatives, and event photography for chapter initiatives.</p>
+            </div>
+            <div class="reveal p-5 rounded-2xl glass border border-white/10 hover:border-amber-400/40 transition-all">
+              <span class="font-mono text-[11px] text-amber-300">APR – JUN 2025</span>
+              <h3 class="font-display text-lg font-bold text-white mt-1">Infotact Solutions</h3>
+              <p class="font-mono text-xs text-slate-400">UI/UX Intern</p>
+              <p class="text-xs text-slate-300 mt-3 leading-relaxed">Collaborated on Vastra (fashion e-commerce storefront) and Portfolio Builder (responsive web/mobile concept).</p>
+            </div>
+            <div class="reveal p-5 rounded-2xl glass border border-white/10 hover:border-emerald-400/40 transition-all">
+              <span class="font-mono text-[11px] text-emerald-300">DEC 2024</span>
+              <h3 class="font-display text-lg font-bold text-white mt-1">Pawzz Foundation</h3>
+              <p class="font-mono text-xs text-slate-400">Social Impact Intern</p>
+              <p class="text-xs text-slate-300 mt-3 leading-relaxed">Supported fundraising campaigns and digital awareness storytelling for animals in need.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education, Certifications & Awards -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="reveal lg:col-span-5 p-6 rounded-2xl glass border border-white/10 space-y-4">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-violet-300">Education</h3>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+              <span class="font-mono text-[11px] text-cyan-300">2023 – 2027</span>
+              <h4 class="font-display text-base font-bold text-white mt-0.5">B.Tech — Computer Science &amp; Engineering</h4>
+              <p class="text-xs text-slate-300">SRM Institute of Science and Technology (SRMIST)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+              <span class="font-mono text-[11px] text-slate-400">2021 &amp; 2023</span>
+              <h4 class="font-display text-base font-bold text-white mt-0.5">Delhi Public School, Neelbad Bhopal</h4>
+              <p class="text-xs text-slate-300 mt-1">Class XII: <strong class="text-white">80%</strong> (2023) • Class X: <strong class="text-white">96%</strong> (2021)</p>
+            </div>
+          </div>
+
+          <div class="reveal lg:col-span-7 p-6 rounded-2xl glass border border-white/10 space-y-4">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-cyan-300">Certifications &amp; Recognition</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                <p class="font-semibold text-white">Game Development Mastery Program</p>
+                <p class="text-slate-400">GameInsiderWorld (Apr – Jul 2026)</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                <p class="font-semibold text-white">Essentials of Game Design</p>
+                <p class="text-slate-400">Backstage Pass Institute of Gaming</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                <p class="font-semibold text-white">UI/UX &amp; Basic Web Development</p>
+                <p class="text-slate-400">MyCaptain</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                <p class="font-semibold text-white">Basic Photography</p>
+                <p class="text-slate-400">Sociography</p>
+              </div>
+            </div>
+            <div class="pt-2 flex flex-wrap gap-2 font-mono text-[11px] text-slate-200">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200">Silver Medal — Manikarnika Photography</span>
+              <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-400/30 text-violet-200">3rd — Figma Mastery Challenge</span>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-500/15 border border-teal-400/30 text-teal-200">Resolve'26 2D Game Demo</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">Best Journalist — MUN Ch. III</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">Photographer — SRMMUN / Aarush / MILAN'24</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 06: CONTACT FOOTER ==================== -->
+    <footer id="connect" data-hud="06 // CONNECT" data-rgb="139, 92, 246" class="py-20 border-t border-white/10 bg-[#05050A]/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-12 border-b border-white/10">
+          <div class="lg:col-span-7 space-y-3">
+            <p class="font-mono text-xs uppercase tracking-widest text-violet-400">06 // LET'S CONNECT</p>
+            <h2 class="font-display text-3xl sm:text-5xl font-bold text-white leading-tight">Let's build something memorable.</h2>
+            <p class="text-slate-400 max-w-xl text-sm sm:text-base">Bhopal, India • Open to MS Game Design &amp; Development admissions, studio roles, and interactive design collaborations.</p>
+          </div>
+
+          <div class="lg:col-span-5 space-y-3.5">
+            <div class="p-4 rounded-2xl glass border border-white/10 flex items-center justify-between gap-3">
+              <div>
+                <p class="font-mono text-[10px] text-slate-400 uppercase">Email</p>
+                <p class="text-sm font-semibold text-white">ayushnsingh9@gmail.com</p>
+              </div>
+              <button id="copyEmailBtn" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-mono text-xs font-bold transition-all">Copy Email</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+              <span class="px-3 py-2 rounded-xl glass border border-white/10 text-slate-300">+91 9893659839</span>
+              <a href="https://www.linkedin.com/in/ayush-narayan-singh-1977b1287" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl glass border border-white/10 hover:border-violet-400/50 text-slate-200 transition-all">LinkedIn ↗</a>
+              <a href="https://github.com/DarkSidedGuy" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl glass border border-white/10 hover:border-cyan-400/50 text-slate-200 transition-all">GitHub ↗</a>
+              <a href="https://www.figma.com/@darksidedguy" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl glass border border-white/10 hover:border-indigo-400/50 text-slate-200 transition-all">Figma ↗</a>
+              <a href="https://www.behance.net/darksidedguy" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl glass border border-white/10 hover:border-violet-400/50 text-slate-200 transition-all">Behance ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="font-mono text-xs text-slate-500">© 2026 Ayush Narayan Singh • Interactive Portfolio</p>
+          <button id="rewindLoopBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 font-mono text-xs font-bold transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Rewind Loop ↑
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== FLIP MORPHING PORTAL MODAL ==================== -->
+  <div id="portalModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-hidden="true">
+    <div id="portalPanel" class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#10101C] border border-white/15 shadow-2xl will-change-transform">
+      <div id="portalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 px-4 py-2.5 rounded-xl bg-violet-600 text-white font-mono text-xs font-bold shadow-2xl flex items-center gap-2">
+    <span>✓</span><span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    /* =========================================================================
+       1. LIVE INTERACTIVE BACKGROUND CANVAS (Particles, Grid, Sonar Ripples, Scroll Lerp)
+       ========================================================================= */
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+
+    let currentRGB = [139, 92, 246];
+    let targetRGB = [139, 92, 246];
+    let particles = [];
+    let ripples = [];
+    let mouse = { x: -999, y: -999, active: false };
+    const intensityLevels = [
+      { label: 'LOW', count: 32, linkDist: 105 },
+      { label: 'MED', count: 62, linkDist: 135 },
+      { label: 'MAX', count: 95, linkDist: 160 }
+    ];
+    let intensityIdx = 1;
+
+    function resizeBgCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      initParticles();
+    }
+
+    function initParticles() {
+      const cfg = intensityLevels[intensityIdx];
+      particles = Array.from({ length: cfg.count }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.8 + 1
+      }));
+    }
+
+    function emitSonarRipple(x, y, rgb = currentRGB) {
+      ripples.push({
+        x, y,
+        r: 8,
+        maxR: Math.max(bgCanvas.width, bgCanvas.height) * 0.32,
+        alpha: 0.75,
+        rgb: [...rgb]
+      });
+    }
+
+    resizeBgCanvas();
+    window.addEventListener('resize', resizeBgCanvas);
+
+    // Mouse tracking + HUD coords + Hero Rings 3D parallax
+    const hudCoords = document.getElementById('hudCoords');
+    const heroRingsWrap = document.getElementById('heroRingsWrap');
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+      hudCoords.textContent = `${String(Math.round(e.clientX)).padStart(3, '0')}, ${String(Math.round(e.clientY)).padStart(3, '0')}`;
+
+      if (heroRingsWrap && window.scrollY < window.innerHeight) {
+        const rx = ((e.clientY / window.innerHeight) - 0.5) * -16;
+        const ry = ((e.clientX / window.innerWidth) - 0.5) * 16;
+        heroRingsWrap.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      }
+    });
+
+    window.addEventListener('click', (e) => {
+      // Emit sonar ripple on background clicks
+      if (!e.target.closest('button, a, #portalPanel')) {
+        emitSonarRipple(e.clientX, e.clientY);
+      }
+    });
+
+    document.getElementById('sonarPulseBtn').addEventListener('click', () => {
+      emitSonarRipple(window.innerWidth / 2, window.innerHeight / 2, [34, 211, 238]);
+      showToast('Sonar Pulse emitted across temporal grid');
+    });
+
+    document.getElementById('intensityBtn').addEventListener('click', () => {
+      intensityIdx = (intensityIdx + 1) % intensityLevels.length;
+      document.getElementById('intensityLabel').textContent = intensityLevels[intensityIdx].label;
+      initParticles();
+    });
+
+    function animateBg() {
+      // Smoothly interpolate RGB toward active section color
+      for (let i = 0; i < 3; i++) {
+        currentRGB[i] += (targetRGB[i] - currentRGB[i]) * 0.04;
+      }
+      const r = Math.round(currentRGB[0]);
+      const g = Math.round(currentRGB[1]);
+      const b = Math.round(currentRGB[2]);
+      const cfg = intensityLevels[intensityIdx];
+
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      // Subtle temporal grid lines
+      bgCtx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.045)`;
+      bgCtx.lineWidth = 1;
+      const gridStep = 72;
+      const scrollOffset = (window.scrollY * 0.2) % gridStep;
+      bgCtx.beginPath();
+      for (let x = 0; x < bgCanvas.width; x += gridStep) {
+        bgCtx.moveTo(x, 0);
+        bgCtx.lineTo(x, bgCanvas.height);
+      }
+      for (let y = -scrollOffset; y < bgCanvas.height; y += gridStep) {
+        bgCtx.moveTo(0, y);
+        bgCtx.lineTo(bgCanvas.width, y);
+      }
+      bgCtx.stroke();
+
+      // Update & draw particles
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > bgCanvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > bgCanvas.height) p.vy *= -1;
+
+        // Magnetic mouse attraction
+        if (mouse.active) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 170 && dist > 1) {
+            p.x += (dx / dist) * 0.45;
+            p.y += (dy / dist) * 0.45;
+            bgCtx.beginPath();
+            bgCtx.moveTo(p.x, p.y);
+            bgCtx.lineTo(mouse.x, mouse.y);
+            bgCtx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(1 - dist / 170) * 0.35})`;
+            bgCtx.lineWidth = 1;
+            bgCtx.stroke();
+          }
+        }
+
+        // Particle-to-particle links
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const d = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (d < cfg.linkDist) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(p.x, p.y);
+            bgCtx.lineTo(p2.x, p2.y);
+            bgCtx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(1 - d / cfg.linkDist) * 0.16})`;
+            bgCtx.lineWidth = 0.8;
+            bgCtx.stroke();
+          }
+        }
+
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.65)`;
+        bgCtx.fill();
+      }
+
+      // Draw expanding sonar ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 5.5;
+        rp.alpha *= 0.96;
+        if (rp.alpha < 0.02 || rp.r > rp.maxR) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        bgCtx.beginPath();
+        bgCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        bgCtx.strokeStyle = `rgba(${Math.round(rp.rgb[0])}, ${Math.round(rp.rgb[1])}, ${Math.round(rp.rgb[2])}, ${rp.alpha})`;
+        bgCtx.lineWidth = 2;
+        bgCtx.stroke();
+      }
+
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    /* =========================================================================
+       2. SCROLL-REACTIVE ATMOSPHERE & LIVE HUD TELEMETRY
+       ========================================================================= */
+    const hudSection = document.getElementById('hudSection');
+    const hudScrollPct = document.getElementById('hudScrollPct');
+    const hudScrollBar = document.getElementById('hudScrollBar');
+    const ambientOrbTop = document.getElementById('ambientOrbTop');
+    const trackedSections = Array.from(document.querySelectorAll('section[data-hud], footer[data-hud]'));
+
+    function updateScrollHud() {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / docHeight) * 100))) : 0;
+      hudScrollPct.textContent = `${pct}%`;
+      hudScrollBar.style.width = `${pct}%`;
+
+      const midY = window.scrollY + window.innerHeight * 0.38;
+      for (const sec of trackedSections) {
+        const top = sec.offsetTop;
+        const bottom = top + sec.offsetHeight;
+        if (midY >= top && midY < bottom) {
+          hudSection.textContent = sec.dataset.hud;
+          const rgbArr = sec.dataset.rgb.split(',').map(Number);
+          targetRGB = rgbArr;
+          hudScrollBar.style.backgroundColor = `rgb(${rgbArr.join(',')})`;
+          ambientOrbTop.style.background = `rgba(${rgbArr.join(',')}, 0.16)`;
+          break;
+        }
+      }
+    }
+    window.addEventListener('scroll', updateScrollHud, { passive: true });
+    updateScrollHud();
+
+    /* =========================================================================
+       3. PROJECT DATA (Separated into Game Ideas, AI Core, and UI/UX Systems)
+       ========================================================================= */
+    const PROJECTS = [
+      {
+        id: 'echoshift',
+        section: 'game',
+        num: '01',
+        title: 'Echo//Shift',
+        subtitle: '2D Underwater Temporal Puzzle Game',
+        timeline: 'Aug 2026 – Present • Resolve\'26',
+        badge: 'Solo Project',
+        rubric: ['Gameplay Scripting', 'Level Design', '2D Art', 'Small Games'],
+        hook: 'Your past becomes the key to your next move.',
+        accent: '#0D9488',
+        glow: 'rgba(13, 148, 136, 0.45)',
+        bannerBg: 'linear-gradient(135deg, #0F172A 0%, #0D4F5C 60%, #0D9488 100%)',
+        palette: ['#0D9488', '#0F172A', '#F43F5E', '#22D3EE'],
+        ownership: '100% Solo Project (Resolve\'26). Owned concept, temporal-recording mechanic, Echo replay scripting, level progression, 2D sprite integration, and visual feedback.',
+        challenge: 'Temporal puzzle mechanics collapse if players cannot immediately read cause and effect. Designed a deterministic movement-recording system where past trajectories cleanly spawn an interactive crimson Echo.',
+        approach: [
+          'Gameplay Programming (OOP): Buffered player transform/input frames to instantiate an independent Echo entity replaying the exact path.',
+          'Level & Systems Design: Spatial-timing puzzles requiring live Diver + crimson Echo coordination to hold relays and unlock Temporal Zones.',
+          'Visual Feedback: High-contrast cyan live diver vs. crimson translucent Echo against abyssal concentric vortex rings.'
+        ],
+        flow: ['Move', 'Record Path', 'Stop', 'Spawn Echo', 'Reach Temporal Zone'],
+        link: { label: 'Play on Itch.io ↗', url: 'https://darksidedguy.itch.io/echoshift' },
+        svg: `
+          <svg viewBox="0 0 460 210" class="w-full h-full">
+            <rect width="460" height="210" fill="#081320"/>
+            <g class="anim-orbit" style="transform-origin: 360px 105px;">
+              <circle cx="360" cy="105" r="70" fill="none" stroke="#0D9488" stroke-opacity="0.45" stroke-width="4" stroke-dasharray="16 10"/>
+              <circle cx="360" cy="105" r="46" fill="none" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="10 8"/>
+            </g>
+            <circle cx="360" cy="105" r="22" fill="#0F172A" stroke="#22D3EE" stroke-width="2.5"/>
+            <text x="360" y="109" text-anchor="middle" fill="#ECFEFF" font-family="JetBrains Mono" font-size="9" font-weight="700">ZONE</text>
+            <path d="M 65 140 C 120 140, 145 55, 215 55" fill="none" stroke="#F43F5E" stroke-width="3" class="anim-echo-dash"/>
+            <rect x="202" y="42" width="26" height="26" rx="4" fill="#0F172A" stroke="#22D3EE" stroke-width="2"/>
+            <circle cx="215" cy="55" r="7" fill="#F43F5E"/>
+            <text x="215" y="32" text-anchor="middle" fill="#FDA4AF" font-family="JetBrains Mono" font-size="8.5" font-weight="700">CRIMSON ECHO</text>
+            <g class="anim-diver">
+              <rect x="52" y="124" width="24" height="30" rx="5" fill="#22D3EE" stroke="#FFFFFF" stroke-width="2"/>
+              <rect x="57" y="130" width="14" height="8" rx="2" fill="#0F172A"/>
+            </g>
+            <line x1="278" y1="22" x2="278" y2="188" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="5 5"/>
+          </svg>`
+      },
+      {
+        id: 'subaru',
+        section: 'game',
+        num: '02',
+        title: "Subaru's Infinite Mondays",
+        subtitle: 'Time-Loop Dark Fantasy Mystery Game',
+        timeline: 'Nov 2026 • HTML5 / CSS3 / Vanilla JS',
+        badge: 'Solo Project',
+        rubric: ['Game Narrative', 'Gameplay Scripting', 'localStorage State'],
+        hook: 'Every reset strips away progress—except what you remember.',
+        accent: '#F59E0B',
+        glow: 'rgba(245, 158, 11, 0.4)',
+        bannerBg: 'linear-gradient(135deg, #1E1033 0%, #4C1D95 55%, #9D174D 100%)',
+        palette: ['#1E1033', '#F59E0B', '#8B5CF6', '#E11D48'],
+        ownership: '100% Solo Project. Built a zero-dependency browser mystery game (HTML5, CSS3, Vanilla JS, localStorage) for a campus game night, complete with poster, 90-second pitch, and GDD.',
+        challenge: 'Prevent time-loop fatigue by turning every harmless timeline reset into a meaningful deduction step powered by memory fragments and character trust.',
+        approach: [
+          '5 Branching Chapters: Features Natsuki Subaru, Emilia, Rem, Ram, Beatrice, and Roswaal across trivia, riddles, and dialogue choices.',
+          'Persistent Loop State: Tracks memory fragments, character trust meters, and point-based scoring using browser localStorage.',
+          'Event-Ready Polish: Designed for live campus playtesting with snappy pacing and clear narrative stakes.'
+        ],
+        flow: ['08:00 AM Reset', '5 Chapters', 'Riddles & Trust', 'Memory Fragments', 'Break the Loop'],
+        link: { label: 'Play Live Game ↗', url: 'https://darksidedguy.github.io/Subarus-Infinite-Mondays/' },
+        svg: `
+          <svg viewBox="0 0 460 210" class="w-full h-full">
+            <rect width="460" height="210" fill="#160B26"/>
+            <!-- Rotating Arcane Clockwork Gears -->
+            <g class="anim-gear">
+              <circle cx="115" cy="105" r="52" fill="#1E1033" stroke="#F59E0B" stroke-width="3" stroke-dasharray="10 6"/>
+              <circle cx="115" cy="105" r="34" fill="none" stroke="#8B5CF6" stroke-width="2"/>
+            </g>
+            <g class="anim-gear-rev">
+              <circle cx="195" cy="64" r="24" fill="none" stroke="#E11D48" stroke-width="2.5" stroke-dasharray="6 4"/>
+            </g>
+            <line x1="115" y1="105" x2="115" y2="70" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+            <line x1="115" y1="105" x2="140" y2="115" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="115" y="178" text-anchor="middle" fill="#F59E0B" font-family="JetBrains Mono" font-size="9" font-weight="700">08:00 AM LOOP</text>
+            <!-- 5 Chapter Nodes -->
+            <path d="M 185 115 Q 290 65 405 115" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="5 4"/>
+            <circle cx="215" cy="105" r="12" fill="#4C1D95" stroke="#F59E0B" stroke-width="2"/><text x="215" y="108" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono" font-size="8">01</text>
+            <circle cx="262" cy="90" r="12" fill="#4C1D95" stroke="#E11D48" stroke-width="2"/><text x="262" y="93" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono" font-size="8">02</text>
+            <circle cx="310" cy="88" r="12" fill="#4C1D95" stroke="#F59E0B" stroke-width="2"/><text x="310" y="91" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono" font-size="8">03</text>
+            <circle cx="358" cy="98" r="12" fill="#4C1D95" stroke="#E11D48" stroke-width="2"/><text x="358" y="101" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono" font-size="8">04</text>
+            <circle cx="405" cy="115" r="14" fill="#E11D48" stroke="#F59E0B" stroke-width="2"/><text x="405" y="118" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono" font-size="8" font-weight="700">05</text>
+          </svg>`
+      },
+      {
+        id: 'neurosight',
+        section: 'ai',
+        num: '03',
+        title: 'NeuroSightAI',
+        subtitle: 'AI-Assisted Brain Haemorrhage CT Scan Prototype',
+        timeline: 'Jan – Apr 2026 • Python CNN + REST API',
+        badge: 'Academic Team Project',
+        rubric: ['Website Development', 'REST APIs', 'AI/ML Systems', 'HUD Design'],
+        hook: 'Translating convolutional neural network inference into a high-contrast radiological HUD.',
+        accent: '#06B6D4',
+        glow: 'rgba(6, 182, 212, 0.4)',
+        bannerBg: 'linear-gradient(135deg, #0B1120 0%, #0E3A53 65%, #06B6D4 100%)',
+        palette: ['#0B1120', '#06B6D4', '#F59E0B', '#10B981'],
+        ownership: 'Academic Team Project (Jan – Apr 2026). Ayush owned the web frontend architecture, REST API integration layer, radiological viewport HUD, and contributed to CNN model integration. (Academic prototype — not a clinical diagnostic tool.)',
+        challenge: 'Raw CNN outputs are opaque without visual context. Built a responsive web interface capable of ingesting DICOM/PNG/JPG CT scans, running inference, and rendering confidence scores and spatial heuristics in real time.',
+        approach: [
+          'Frontend & REST API Layer: Built a dark-mode 3-panel dashboard (Ingestion + Console, Radiological Viewport, Quantitative Analytics) wired to the Python CNN backend.',
+          'Diagnostic Clarity: Surfaced confidence percentage (40.17%), anatomical localization (Right Hemisphere, Frontal Lobe), lesion area (96.5 mm²), and PDF/image export.'
+        ],
+        flow: ['DICOM/PNG Ingestion', 'REST API', 'Python CNN', 'Quantitative Analytics', 'HUD Viewport'],
+        link: { label: 'View on GitHub ↗', url: 'https://github.com/DarkSidedGuy/NeuroSight-AI' },
+        svg: `
+          <svg viewBox="0 0 460 210" class="w-full h-full">
+            <rect width="460" height="210" fill="#0B1120"/>
+            <rect x="14" y="18" width="110" height="174" rx="8" fill="#111C33" stroke="#1E293B"/>
+            <text x="24" y="38" fill="#94A3B8" font-family="JetBrains Mono" font-size="8">INGESTION</text>
+            <rect x="24" y="48" width="90" height="22" rx="4" fill="#0B1120" stroke="#334155"/><text x="30" y="62" fill="#E2E8F0" font-family="JetBrains Mono" font-size="7.5">CT_1_0_164.jpg</text>
+            <rect x="24" y="78" width="90" height="24" rx="5" fill="#06B6D4"/><text x="69" y="93" text-anchor="middle" fill="#0B1120" font-family="JetBrains Mono" font-size="8" font-weight="700">EXECUTE CNN</text>
+            <text x="24" y="128" fill="#10B981" font-family="JetBrains Mono" font-size="7.5">&gt; SYS_SECURE</text>
+            <text x="24" y="144" fill="#38BDF8" font-family="JetBrains Mono" font-size="7.5">&gt; TENSORS OK</text>
+
+            <rect x="136" y="18" width="166" height="174" rx="8" fill="#020617" stroke="#06B6D4" stroke-width="1.5"/>
+            <ellipse cx="219" cy="105" rx="44" ry="52" fill="#1E293B" stroke="#CBD5E1" stroke-width="2.5"/>
+            <ellipse cx="219" cy="105" rx="33" ry="40" fill="#334155"/>
+            <circle cx="234" cy="88" r="9" fill="#F59E0B" opacity="0.88"/>
+            <rect x="138" y="22" width="162" height="10" fill="url(#ctLaser)" class="anim-laser"/>
+            <defs><linearGradient id="ctLaser" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06B6D4" stop-opacity="0"/><stop offset="50%" stop-color="#06B6D4" stop-opacity="0.85"/><stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/></linearGradient></defs>
+
+            <rect x="314" y="18" width="132" height="174" rx="8" fill="#111C33" stroke="#1E293B"/>
+            <text x="324" y="38" fill="#F59E0B" font-family="JetBrains Mono" font-size="8" font-weight="700">SUBACUTE BLEED</text>
+            <text x="324" y="58" fill="#FFF" font-family="JetBrains Mono" font-size="9" font-weight="700">40.17% Conf.</text>
+            <rect x="324" y="66" width="112" height="8" rx="4" fill="#0B1120"/><rect x="324" y="66" width="48" height="8" rx="4" fill="#06B6D4"/>
+            <text x="324" y="96" fill="#CBD5E1" font-family="JetBrains Mono" font-size="7.5">• 96.5 mm² Area</text>
+            <text x="324" y="114" fill="#CBD5E1" font-family="JetBrains Mono" font-size="7.5">• Frontal Lobe</text>
+            <text x="324" y="132" fill="#10B981" font-family="JetBrains Mono" font-size="7.5">• Academic Demo</text>
+          </svg>`
+      },
+      {
+        id: 'nuschool',
+        section: 'uiux',
+        num: '04',
+        title: 'NuSchool',
+        subtitle: 'Beginner-Friendly Design Learning Platform',
+        timeline: 'Jan 2026 • CodeAlpha UI/UX Intern',
+        badge: 'Solo Project',
+        rubric: ['User Interface Design', 'Figma Prototyping'],
+        hook: 'Learning should feel like a journey, not a maze.',
+        accent: '#2E5B4C',
+        glow: 'rgba(46, 91, 76, 0.45)',
+        bannerBg: 'linear-gradient(135deg, #1F2937 0%, #2E5B4C 100%)',
+        palette: ['#2E5B4C', '#D1FAE5', '#1F2937', '#F9FAFB'],
+        ownership: '100% Solo Project (CodeAlpha UI/UX Intern, Jan 2026). Owned end-to-end UX flows, component library, and interactive Figma prototype.',
+        challenge: 'Beginners exploring Canva, Photoshop, and Illustrator need a clearer way to discover skills, inspect syllabi, and track progress without cognitive clutter.',
+        approach: [
+          'Guided Onboarding Flow: Structured a 5-step mobile journey with clear visual hierarchy and low-friction enrollment.',
+          'Explicit State Feedback: Built reusable course cards and instant "Enroll In" → "Course Enrolled!" + "Save Course" states.'
+        ],
+        flow: ['Discover', 'Explore Courses', 'Review Syllabus', 'Enroll / Save', 'Track Progress'],
+        link: { label: 'Open Figma Prototype ↗', url: 'https://www.figma.com/design/vAnVD9PwcshT0l1teNpA4Q/NUSchool?node-id=0-1&t=q48zxLTvoODOSC9b-1' },
+        svg: `
+          <svg viewBox="0 0 400 185" class="w-full h-full">
+            <rect width="400" height="185" fill="#142922"/>
+            <g class="anim-float">
+              <rect x="44" y="16" width="96" height="152" rx="12" fill="#F9FAFB"/>
+              <text x="92" y="34" text-anchor="middle" fill="#1F2937" font-family="Space Grotesk" font-size="10" font-weight="700">NuSchool</text>
+              <rect x="52" y="44" width="80" height="26" rx="5" fill="#FDBA74"/><text x="60" y="61" fill="#7C2D12" font-family="Plus Jakarta Sans" font-size="8" font-weight="700">Ai Illustrator</text>
+              <rect x="52" y="76" width="80" height="26" rx="5" fill="#1E3A8A"/><text x="60" y="93" fill="#FFF" font-family="Plus Jakarta Sans" font-size="8" font-weight="700">Ps Photoshop</text>
+              <rect x="52" y="108" width="80" height="26" rx="5" fill="#3B82F6"/><text x="60" y="125" fill="#FFF" font-family="Plus Jakarta Sans" font-size="8" font-weight="700">Canva</text>
+              <rect x="44" y="150" width="96" height="18" rx="6" fill="#2E5B4C"/>
+            </g>
+            <g class="anim-float" style="animation-delay:0.8s;">
+              <rect x="156" y="16" width="96" height="152" rx="12" fill="#F9FAFB"/>
+              <rect x="164" y="28" width="80" height="42" rx="6" fill="#1E3A8A"/><text x="204" y="53" text-anchor="middle" fill="#93C5FD" font-family="Space Grotesk" font-size="12" font-weight="700">Ps</text>
+              <rect x="164" y="78" width="80" height="32" rx="4" fill="#E5E7EB"/>
+              <rect x="164" y="120" width="80" height="22" rx="11" fill="#2E5B4C"/><text x="204" y="134" text-anchor="middle" fill="#D1FAE5" font-family="Plus Jakarta Sans" font-size="8" font-weight="700">Enroll In</text>
+            </g>
+            <g class="anim-float" style="animation-delay:1.5s;">
+              <rect x="268" y="16" width="96" height="152" rx="12" fill="#F9FAFB" stroke="#2E5B4C" stroke-width="2"/>
+              <rect x="276" y="28" width="80" height="42" rx="6" fill="#3B82F6"/><text x="316" y="53" text-anchor="middle" fill="#FFF" font-family="Space Grotesk" font-size="11" font-weight="700">Canva</text>
+              <rect x="276" y="114" width="80" height="24" rx="6" fill="#2E5B4C"/><text x="316" y="129" text-anchor="middle" fill="#D1FAE5" font-family="Plus Jakarta Sans" font-size="8" font-weight="700">✓ Enrolled!</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'grovia',
+        section: 'uiux',
+        num: '05',
+        title: 'Grovia',
+        subtitle: 'Mobile Grocery Shopping App',
+        timeline: 'Sep 2024 – Jul 2025',
+        badge: 'Solo Project',
+        rubric: ['Mobile UI/UX', 'Micro-Interactions'],
+        hook: 'Everyday grocery shopping, made simpler.',
+        accent: '#4338CA',
+        glow: 'rgba(67, 56, 202, 0.45)',
+        bannerBg: 'linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%)',
+        palette: ['#4338CA', '#22C55E', '#EDE9FE', '#1E1B4B'],
+        ownership: '100% Solo Project. End-to-end ownership of user flows, mobile UI system, and interactive checkout prototype.',
+        challenge: 'Connect fresh-produce discovery with per-kilogram quantity steppers, swipe-to-delete cart management, promo validation, and checkout.',
+        approach: [
+          'Tactile Cart Mechanics: Designed per-kg selectors, swipe-to-delete gestures, and real-time subtotal/discount updates.',
+          'High-Contrast Hierarchy: Paired royal indigo actions with clean spacing so unit prices and totals scan effortlessly.'
+        ],
+        flow: ['Onboarding', 'Categories', 'Product & Qty', 'Cart & Promo', 'Checkout'],
+        link: { label: 'Open Figma Prototype ↗', url: 'https://www.figma.com/design/xdhY6hoeYuy5yOiSWmF8Yh/Grovia--Groceries-App-?node-id=0-1&t=Yyk8M5qs4DZDSWoi-1' },
+        svg: `
+          <svg viewBox="0 0 400 185" class="w-full h-full">
+            <rect width="400" height="185" fill="#1E1B4B"/>
+            <g class="anim-float">
+              <rect x="52" y="14" width="132" height="156" rx="12" fill="#FFFFFF"/>
+              <rect x="52" y="14" width="132" height="54" rx="12" fill="#DC2626"/>
+              <text x="64" y="88" fill="#1E1B4B" font-family="Space Grotesk" font-size="11" font-weight="700">Tomatoes</text>
+              <text x="64" y="106" fill="#64748B" font-family="JetBrains Mono" font-size="8">[ - ] 01 kg [ + ]</text>
+              <rect x="64" y="132" width="108" height="24" rx="12" fill="#4338CA"/>
+              <text x="118" y="147" text-anchor="middle" fill="#FFF" font-family="Plus Jakarta Sans" font-size="8.5" font-weight="700">Add • $15.00</text>
+            </g>
+            <g class="anim-float" style="animation-delay:1s;">
+              <rect x="216" y="14" width="132" height="156" rx="12" fill="#FFFFFF"/>
+              <text x="282" y="34" text-anchor="middle" fill="#1E1B4B" font-family="Space Grotesk" font-size="10" font-weight="700">My Cart</text>
+              <rect x="228" y="46" width="108" height="22" rx="5" fill="#EDE9FE"/><text x="236" y="60" fill="#1E1B4B" font-family="Plus Jakarta Sans" font-size="8">Tomatoes • $45</text>
+              <rect x="228" y="74" width="108" height="22" rx="5" fill="#EDE9FE"/><text x="236" y="88" fill="#1E1B4B" font-family="Plus Jakarta Sans" font-size="8">Pineapple • $20</text>
+              <text x="228" y="116" fill="#22C55E" font-family="JetBrains Mono" font-size="8.5" font-weight="700">Total: $145.00</text>
+              <rect x="228" y="132" width="108" height="24" rx="12" fill="#4338CA"/>
+              <text x="282" y="147" text-anchor="middle" fill="#FFF" font-family="Plus Jakarta Sans" font-size="8.5" font-weight="700">Checkout →</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'vastra',
+        section: 'uiux',
+        num: '06',
+        title: 'Vastra',
+        subtitle: 'Editorial Luxury Fashion E-Commerce',
+        timeline: 'May 2025 • Infotact Solutions',
+        badge: 'Team Project',
+        rubric: ['Web Storefront UI', 'Account & Tracking Flows'],
+        hook: 'A more considered way to discover personal style.',
+        accent: '#5C4033',
+        glow: 'rgba(92, 64, 51, 0.45)',
+        bannerBg: 'linear-gradient(135deg, #1C1917 0%, #5C4033 100%)',
+        palette: ['#5C4033', '#E7DFD5', '#FAF8F5', '#1C1917'],
+        ownership: 'Collaborative Team Project (Infotact Solutions, May 2025). Ayush owned the desktop editorial landing page, product catalog grid, and account recovery / order tracking flows.',
+        challenge: 'Balance an editorial luxury fashion aesthetic with clear product browsing, secure password recovery, and transparent post-purchase tracking.',
+        approach: [
+          'Editorial Desktop Grid: Structured Home, New Arrivals, Catalog, and Wishlist navigation for clean HTML/CSS grid translation.',
+          'Utility Flows: Designed password creation/validation and order tracking states for friction-free post-purchase UX.'
+        ],
+        flow: ['Browse', 'Product Details', 'Cart', 'Payment', 'Order Tracking'],
+        link: { label: 'Open Figma Prototype ↗', url: 'https://www.figma.com/design/sVDxLi4e5tOuZ58drZTgS0/E-commerce?node-id=0-1&t=edLBJ6r27ngHLeOA-1' },
+        svg: `
+          <svg viewBox="0 0 400 185" class="w-full h-full">
+            <rect width="400" height="185" fill="#1C1917"/>
+            <rect x="20" y="18" width="236" height="148" rx="8" fill="#FAF8F5"/>
+            <text x="32" y="36" fill="#5C4033" font-family="Space Grotesk" font-size="11" font-weight="700">Vastra.</text>
+            <text x="32" y="70" fill="#1C1917" font-family="Space Grotesk" font-size="11" font-weight="700">Luxury Fashion</text>
+            <rect x="32" y="84" width="66" height="18" rx="4" fill="#5C4033"/>
+            <rect x="128" y="42" width="116" height="64" rx="5" fill="#5C4033"/><text x="186" y="78" text-anchor="middle" fill="#FAF8F5" font-family="Plus Jakarta Sans" font-size="9.5" font-style="italic">New Arrivals</text>
+            <rect x="128" y="114" width="34" height="40" rx="3" fill="#E7DFD5"/><rect x="169" y="114" width="34" height="40" rx="3" fill="#E7DFD5"/><rect x="210" y="114" width="34" height="40" rx="3" fill="#E7DFD5"/>
+            <rect x="268" y="18" width="112" height="148" rx="8" fill="#FAF8F5"/>
+            <text x="324" y="48" text-anchor="middle" fill="#1C1917" font-family="Plus Jakarta Sans" font-size="9" font-weight="700">New Password</text>
+            <rect x="280" y="62" width="88" height="18" rx="4" fill="#E7DFD5"/>
+            <rect x="280" y="88" width="88" height="18" rx="4" fill="#E7DFD5"/>
+            <rect x="280" y="118" width="88" height="20" rx="10" fill="#5C4033"/>
+          </svg>`
+      },
+      {
+        id: 'portfoliobuilder',
+        section: 'uiux',
+        num: '07',
+        title: 'Portfolio Builder',
+        subtitle: 'Responsive Web & Mobile Landing Architecture',
+        timeline: 'Jun 2025 • Infotact Solutions',
+        badge: 'Team Project',
+        rubric: ['Responsive Web/Mobile', 'Modular UI Systems'],
+        hook: 'Helping creators present their work with clarity.',
+        accent: '#EAB308',
+        glow: 'rgba(234, 179, 8, 0.35)',
+        bannerBg: 'linear-gradient(135deg, #1A2E1A 0%, #2F4528 100%)',
+        palette: ['#2F4528', '#EAB308', '#FEFCE8', '#1A2E1A'],
+        ownership: 'Collaborative Team Project (Infotact Solutions, Jun 2025). Ayush owned the responsive desktop/mobile wireframes and the modular Services & About Me sections.',
+        challenge: 'Organize skills, services, projects, and contact details into a portfolio layout that scans cleanly across both desktop and mobile viewports.',
+        approach: [
+          'Responsive Grid Architecture: Crafted modular Hero, Services, Experience metrics, and Download CV blocks engineered for fluid CSS breakpoints.',
+          'Scannable Visual Anchors: Paired deep forest olive cards with bold marigold metrics for instant recruiter readability.'
+        ],
+        flow: ['Introduce', 'Skills & Services', 'Work Samples', 'Metrics & CV', 'Share'],
+        link: { label: 'Open Figma Prototype ↗', url: 'https://www.figma.com/design/Azd6BrlzW8FJbEXJWlvByg/Portfolio-Website?node-id=0-1&t=blYPnuPVyWonW87k-1' },
+        svg: `
+          <svg viewBox="0 0 400 185" class="w-full h-full">
+            <rect width="400" height="185" fill="#1A2E1A"/>
+            <g class="anim-float">
+              <rect x="34" y="16" width="98" height="152" rx="10" fill="#FEFCE8"/>
+              <rect x="42" y="24" width="82" height="14" rx="7" fill="#2F4528"/>
+              <circle cx="83" cy="64" r="16" fill="#EAB308"/>
+              <rect x="46" y="128" width="74" height="20" rx="10" fill="#2F4528"/>
+            </g>
+            <g class="anim-float" style="animation-delay:0.7s;">
+              <rect x="150" y="16" width="98" height="152" rx="10" fill="#FEFCE8"/>
+              <text x="199" y="34" text-anchor="middle" fill="#1A2E1A" font-family="Space Grotesk" font-size="9" font-weight="700">Services</text>
+              <rect x="160" y="44" width="78" height="28" rx="5" fill="#FFFFFF" stroke="#E5E7EB"/>
+              <rect x="160" y="80" width="78" height="28" rx="5" fill="#FFFFFF" stroke="#E5E7EB"/>
+              <rect x="160" y="116" width="78" height="28" rx="5" fill="#FFFFFF" stroke="#E5E7EB"/>
+            </g>
+            <g class="anim-float" style="animation-delay:1.4s;">
+              <rect x="266" y="16" width="98" height="152" rx="10" fill="#2F4528" stroke="#EAB308" stroke-width="1.5"/>
+              <text x="280" y="52" fill="#EAB308" font-family="Space Grotesk" font-size="13" font-weight="700">20+</text>
+              <text x="280" y="80" fill="#EAB308" font-family="Space Grotesk" font-size="13" font-weight="700">10+</text>
+              <text x="280" y="108" fill="#EAB308" font-family="Space Grotesk" font-size="13" font-weight="700">5+</text>
+              <rect x="278" y="128" width="74" height="20" rx="10" fill="#EAB308"/>
+            </g>
+          </svg>`
+      }
+    ];
+
+    /* =========================================================================
+       4. RENDER SEPARATED PROJECT SHOWCASES (Game Ideas, AI Core, UI/UX Lab)
+       ========================================================================= */
+    function buildCardHtml(p, isSpotlight = false) {
+      const swatches = p.palette.map(hex => `<div class="flex-1 h-2" style="background:${hex}" title="${hex}"></div>`).join('');
+      const tags = p.rubric.map(t => `<span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 font-mono text-[10px] text-slate-300">${t}</span>`).join('');
+
+      if (isSpotlight) {
+        return `
+          <article data-project-id="${p.id}" class="dossier-card reveal grid grid-cols-1 lg:grid-cols-12 rounded-2xl glass border border-white/10 overflow-hidden cursor-pointer" style="--card-accent:${p.accent}; --card-glow:${p.glow};">
+            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold" style="color:${p.accent}">Launch Interactive Dossier →</span>
+              ${p.id === 'echoshift' ? '<span class="px-2 py-0.5 rounded-full bg-teal-500/20 border border-teal-400/35 font-mono text-[10px] text-teal-200">Playable Demo + GDD</span>' : ''}
+              ${p.id === 'subaru' ? '<a href="https://darksidedguy.github.io/Subarus-Infinite-Mondays/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-[11px] font-bold shadow-md shadow-amber-500/20 transition-all">Play Live Game ↗</a>' : ''}
+            </div>
+            <div class="lg:col-span-6 flex flex-col justify-between">
+              <div class="flex w-full">${swatches}</div>
+              <div class="p-6 sm:p-8 space-y-4 flex-1 flex flex-col justify-between">
+                <div class="space-y-3">
+                  <div class="flex flex-wrap gap-1.5">${tags}</div>
+                  <div>
+                    <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">${p.title}</h3>
+                    <p class="font-mono text-xs text-slate-400 mt-0.5">${p.subtitle} • ${p.timeline}</p>
+                  </div>
+                  <p class="text-sm text-slate-300 leading-relaxed">${p.ownership}</p>
+                </div>
+                <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold text-cyan-300">Open Technical Dossier →</span>
+                  <span class="font-mono text-[10px] text-amber-300">Academic Prototype</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      return `
+        <article data-project-id="${p.id}" class="dossier-card reveal rounded-2xl glass border border-white/10 overflow-hidden flex flex-col cursor-pointer" style="--card-accent:${p.accent}; --card-glow:${p.glow};">
+          <div class="relative h-52 bg-black/40 border-b border-white/10 overflow-hidden">
+            ${p.svg}
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/75 border border-white/15 font-mono text-xs font-bold text-white">${p.num}</span>
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 border border-white/15 font-mono text-[10px] text-slate-200">${p.badge}</span>
+          </div>
+          <div class="flex w-full">${swatches}</div>
+          <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap gap-1.5">${tags}</div>
+              <div>
+                <h3 class="font-display text-xl sm:text-2xl font-bold text-white">${p.title}</h3>
+                <p class="font-mono text-[11px] text-slate-400">${p.subtitle} • ${p.timeline}</p>
+              </div>
+              <p class="text-sm text-slate-300 italic">"${p.hook}"</p>
+            </div>
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+              <span class="font-mono text-xs font-bold" style="color:${p.accent}">Launch Interactive Dossier →</span>
+              ${p.id === 'echoshift' ? '<span class="px-2 py-0.5 rounded-full bg-teal-500/20 border border-teal-400/35 font-mono text-[10px] text-teal-200">Playable Demo + GDD</span>' : ''}
+              ${p.id === 'subaru' ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 font-mono text-[10px] text-amber-200">5-Chapter Explorer</span>' : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    document.getElementById('gamesGrid').innerHTML = PROJECTS.filter(p => p.section === 'game').map(p => buildCardHtml(p)).join('');
+    document.getElementById('aiSpotlightWrap').innerHTML = PROJECTS.filter(p => p.section === 'ai').map(p => buildCardHtml(p, true)).join('');
+    document.getElementById('uiuxGrid').innerHTML = PROJECTS.filter(p => p.section === 'uiux').map(p => buildCardHtml(p)).join('');
+
+    // Attach 3D tilt + FLIP click handlers to all cards
+    document.querySelectorAll('.dossier-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(1000px) rotateX(${(-y * 5.5).toFixed(2)}deg) rotateY(${(x * 5.5).toFixed(2)}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+      card.addEventListener('click', (e) => {
+        openFlipModal(card.dataset.projectId, card, e);
+      });
+    });
+
+    /* =========================================================================
+       5. FLIP-STYLE MORPHING PORTAL MODAL + RADIAL ENERGY RING BURST
+       ========================================================================= */
+    const portalModal = document.getElementById('portalModal');
+    const portalPanel = document.getElementById('portalPanel');
+    const portalContent = document.getElementById('portalContent');
+    let activeCardEl = null;
+    let echoRafId = null;
+
+    function spawnEnergyBurst(x, y, color) {
+      const ring = document.createElement('div');
+      ring.className = 'energy-ring';
+      ring.style.left = `${x}px`;
+      ring.style.top = `${y}px`;
+      ring.style.borderColor = color;
+      document.body.appendChild(ring);
+      setTimeout(() => ring.remove(), 700);
+    }
+
+    function openFlipModal(projectId, cardEl, evt) {
+      const p = PROJECTS.find(item => item.id === projectId);
+      if (!p) return;
+      activeCardEl = cardEl;
+
+      // 1. Spawn radial energy ring burst at click/card center
+      const cardRect = cardEl.getBoundingClientRect();
+      const burstX = evt ? evt.clientX : cardRect.left + cardRect.width / 2;
+      const burstY = evt ? evt.clientY : cardRect.top + cardRect.height / 2;
+      spawnEnergyBurst(burstX, burstY, p.accent);
+      emitSonarRipple(burstX, burstY, hexToRgb(p.accent));
+
+      // 2. Render modal content
+      renderModalBody(p);
+
+      // 3. FLIP Animation: measure final rect, invert to card rect, play to identity
+      portalPanel.style.transition = 'none';
+      portalModal.classList.add('open');
+      portalModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+
+      const finalRect = portalPanel.getBoundingClientRect();
+      const dx = (cardRect.left + cardRect.width / 2) - (finalRect.left + finalRect.width / 2);
+      const dy = (cardRect.top + cardRect.height / 2) - (finalRect.top + finalRect.height / 2);
+      const sx = Math.max(0.25, cardRect.width / finalRect.width);
+      const sy = Math.max(0.25, cardRect.height / finalRect.height);
+
+      portalPanel.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+      portalPanel.style.opacity = '0.4';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          portalPanel.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease';
+          portalPanel.style.transform = 'translate(0px, 0px) scale(1, 1)';
+          portalPanel.style.opacity = '1';
+          const stagger = portalContent.querySelector('.modal-stagger');
+          if (stagger) setTimeout(() => stagger.classList.add('revealed'), 90);
+        });
+      });
+    }
+
+    function closeFlipModal() {
+      if (echoRafId) cancelAnimationFrame(echoRafId);
+      if (activeCardEl) {
+        const cardRect = activeCardEl.getBoundingClientRect();
+        const finalRect = portalPanel.getBoundingClientRect();
+        const dx = (cardRect.left + cardRect.width / 2) - (finalRect.left + finalRect.width / 2);
+        const dy = (cardRect.top + cardRect.height / 2) - (finalRect.top + finalRect.height / 2);
+        portalPanel.style.transition = 'transform 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease';
+        portalPanel.style.transform = `translate(${dx}px, ${dy}px) scale(0.45)`;
+        portalPanel.style.opacity = '0';
+      }
+      portalModal.classList.remove('open');
+      portalModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    portalModal.addEventListener('click', (e) => { if (e.target === portalModal) closeFlipModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && portalModal.classList.contains('open')) closeFlipModal(); });
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+
+    /* =========================================================================
+       6. MODAL BODY RENDERER (Echo//Shift Demo+GDD, Subaru Explorer, Case Studies)
+       ========================================================================= */
+    function renderModalBody(p) {
+      const swatches = p.palette.map(hex => `<div class="flex-1 py-2 text-center font-mono text-[10px] font-bold text-white shadow-inner" style="background:${hex}; text-shadow:0 1px 3px rgba(0,0,0,0.75);">${hex}</div>`).join('');
+      const flowSteps = p.flow.map((s, i) => `<span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-white">${s}</span>${i < p.flow.length - 1 ? `<span class="font-mono text-xs" style="color:${p.accent}">→</span>` : ''}`).join('');
+      const approachList = p.approach.map(a => `<li class="text-sm text-slate-300 leading-relaxed">${a}</li>`).join('');
+
+      let specialSection = '';
+
+      if (p.id === 'echoshift') {
+        specialSection = `
+          <div class="flex flex-wrap gap-2 border-b border-white/10 pb-4">
+            <button id="echoTab1Btn" class="px-4 py-2 rounded-xl font-mono text-xs font-bold bg-teal-500/20 border border-teal-400/50 text-teal-200">01. Playable Echo Demo (WASD / Drag)</button>
+            <button id="echoTab2Btn" class="px-4 py-2 rounded-xl font-mono text-xs font-bold bg-white/5 border border-white/10 text-slate-300 hover:text-white">02. Full Game Design Treatment (GDD)</button>
+          </div>
+
+          <div id="echoTab1Pane" class="space-y-4">
+            <div class="p-4 rounded-2xl bg-[#06111B] border border-teal-400/30 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="font-mono text-xs font-bold text-teal-300 uppercase">Live Playable Micro-Demo</h4>
+                  <p class="text-xs text-slate-400">Move cyan Diver with <strong class="text-white">WASD / Arrows</strong> or <strong class="text-white">Drag</strong>. Click <strong class="text-cyan-300">Record Path</strong> → move to Relay → click <strong class="text-rose-300">Spawn Echo</strong> → swim to Zone!</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btnRecordPath" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono text-xs font-bold">● Record Path</button>
+                  <button id="btnSpawnEcho" class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-mono text-xs font-bold">▶ Spawn Echo</button>
+                  <button id="btnResetEcho" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-mono text-xs">Reset</button>
+                </div>
+              </div>
+              <canvas id="echoPlayCanvas" class="w-full h-56 rounded-xl bg-[#030A10] border border-white/10 cursor-crosshair touch-none"></canvas>
+              <p id="echoPlayStatus" class="font-mono text-xs text-teal-200">Ready: Click "Record Path" then move Diver to the Relay switch.</p>
+            </div>
+          </div>
+
+          <div id="echoTab2Pane" class="hidden space-y-5">
+            <div class="p-4 rounded-xl bg-teal-500/10 border-l-4 border-teal-400 text-sm text-teal-100">
+              <strong>High Concept:</strong> Trapped inside a submerged temporal anomaly (the Chronosphere), a lone deep-sea diver discovers a fractured chronometer that records their movements and projects them as a physical crimson "Echo" to solve synchronized spatial puzzles.
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10"><p class="font-mono text-teal-300 font-bold">PILLAR 01</p><p class="font-semibold text-white mt-1">Clarity Over Complexity</p><p class="text-slate-400 mt-1">Record, Replay, Synchronize—focusing energy on spatial choreography.</p></div>
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10"><p class="font-mono text-rose-300 font-bold">PILLAR 02</p><p class="font-semibold text-white mt-1">Immediate Feedback</p><p class="text-slate-400 mt-1">Cyan live agency vs. crimson past playback.</p></div>
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10"><p class="font-mono text-cyan-300 font-bold">PILLAR 03</p><p class="font-semibold text-white mt-1">Atmospheric Discovery</p><p class="text-slate-400 mt-1">Deep-sea bioluminescence &amp; ancient concentric portals.</p></div>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 space-y-1.5">
+              <p class="font-display text-sm font-bold text-white">Three-Act Narrative Arc &amp; Level Progression</p>
+              <p><strong>Act I — The Drift:</strong> Single-switch recording &amp; Temporal Zone onboarding.</p>
+              <p><strong>Act II — The Resonance:</strong> Split corridors, timed current barriers &amp; dual-relay synchronization.</p>
+              <p><strong>Act III — The Convergence:</strong> Chained Echo handoffs across shifting currents to escape.</p>
+            </div>
+          </div>
+        `;
+      } else if (p.id === 'subaru') {
+        specialSection = `
+          <div id="subaruExplorer" class="p-4 sm:p-5 rounded-2xl bg-[#160B26] border border-amber-400/30 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-mono text-xs font-bold text-amber-300 uppercase">Interactive Time-Loop Chapter Explorer</h4>
+                <p class="text-xs text-slate-400">Inspect the 5 branching chapters, character trust mechanics, or trigger a timeline reset.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="https://darksidedguy.github.io/Subarus-Infinite-Mondays/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold transition-all">Play Live Game ↗</a>
+                <button id="triggerLoopResetBtn" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold transition-all">↺ Trigger Loop Reset</button>
+              </div>
+            </div>
+            <div id="subaruChapterBtns" class="grid grid-cols-5 gap-2"></div>
+            <div id="subaruChapterDetail" class="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2 text-xs"></div>
+          </div>
+        `;
+      }
+
+      portalContent.innerHTML = `
+        <div class="p-6 sm:p-8 relative" style="background:${p.bannerBg}">
+          <button id="closePortalBtn" aria-label="Close" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 text-white border border-white/20 flex items-center justify-center">✕</button>
+          <p class="font-mono text-xs uppercase tracking-widest text-white/80">Project ${p.num} • ${p.timeline}</p>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">${p.title}</h2>
+          <p class="text-sm text-white/90 italic mt-1">"${p.hook}"</p>
+        </div>
+        <div class="flex w-full border-y border-white/10">${swatches}</div>
+        <div class="p-6 sm:p-8 space-y-6 modal-stagger">
+          ${specialSection}
+          <div class="p-4 rounded-xl bg-white/5 border-l-4 space-y-1" style="border-left-color:${p.accent}">
+            <p class="font-mono text-[11px] text-slate-400"><strong class="text-white">RUBRIC:</strong> ${p.rubric.join(' • ')}</p>
+            <p class="text-sm text-slate-200"><strong class="text-white">Role &amp; Ownership:</strong> ${p.ownership}</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div><h3 class="font-mono text-xs uppercase tracking-widest text-violet-300 mb-2">Design / Technical Challenge</h3><p class="text-sm text-slate-300 leading-relaxed">${p.challenge}</p></div>
+            <div><h3 class="font-mono text-xs uppercase tracking-widest text-violet-300 mb-2">Approach &amp; Implementation</h3><ul class="list-disc pl-4 space-y-1.5">${approachList}</ul></div>
+          </div>
+          <div>
+            <h3 class="font-mono text-xs uppercase tracking-widest text-violet-300 mb-2">User / System Flow</h3>
+            <div class="flex flex-wrap items-center gap-2">${flowSteps}</div>
+          </div>
+          <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            ${p.link ? `<a href="${p.link.url}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl font-mono text-xs font-bold text-slate-950 hover:opacity-90 transition-all" style="background:${p.accent === '#0F172A' || p.accent === '#5C4033' || p.accent === '#2E5B4C' || p.accent === '#4338CA' ? '#F8FAFC' : p.accent}">${p.link.label}</a>` : '<span class="font-mono text-xs text-amber-300">Campus Event Game • GDD &amp; Poster Complete</span>'}
+            <button id="closePortalFooterBtn" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 font-mono text-xs text-slate-300">Close</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('closePortalBtn').addEventListener('click', closeFlipModal);
+      document.getElementById('closePortalFooterBtn').addEventListener('click', closeFlipModal);
+
+      if (p.id === 'echoshift') initEchoPlayableDemo();
+      if (p.id === 'subaru') initSubaruExplorer();
+    }
+
+    /* =========================================================================
+       7. ECHO//SHIFT PLAYABLE MINI-DEMO (WASD / Arrows + Mouse Drag + Echo Replay)
+       ========================================================================= */
+    function initEchoPlayableDemo() {
+      const tab1Btn = document.getElementById('echoTab1Btn');
+      const tab2Btn = document.getElementById('echoTab2Btn');
+      const tab1Pane = document.getElementById('echoTab1Pane');
+      const tab2Pane = document.getElementById('echoTab2Pane');
+
+      tab1Btn.addEventListener('click', () => {
+        tab1Pane.classList.remove('hidden'); tab2Pane.classList.add('hidden');
+        tab1Btn.className = 'px-4 py-2 rounded-xl font-mono text-xs font-bold bg-teal-500/20 border border-teal-400/50 text-teal-200';
+        tab2Btn.className = 'px-4 py-2 rounded-xl font-mono text-xs font-bold bg-white/5 border border-white/10 text-slate-300';
+      });
+      tab2Btn.addEventListener('click', () => {
+        tab2Pane.classList.remove('hidden'); tab1Pane.classList.add('hidden');
+        tab2Btn.className = 'px-4 py-2 rounded-xl font-mono text-xs font-bold bg-teal-500/20 border border-teal-400/50 text-teal-200';
+        tab1Btn.className = 'px-4 py-2 rounded-xl font-mono text-xs font-bold bg-white/5 border border-white/10 text-slate-300';
+      });
+
+      const canvas = document.getElementById('echoPlayCanvas');
+      const statusEl = document.getElementById('echoPlayStatus');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.clientWidth || 640;
+      canvas.height = canvas.clientHeight || 224;
+
+      let diver = { x: 54, y: canvas.height * 0.65 };
+      let path = [];
+      let recording = false;
+      let replaying = false;
+      let replayIdx = 0;
+      let echoPos = null;
+      let dragging = false;
+      const keys = {};
+
+      const relay = { x: canvas.width * 0.48, y: canvas.height * 0.28, r: 16 };
+      const zone = { x: canvas.width * 0.86, y: canvas.height * 0.56, r: 24 };
+
+      const keyDown = (e) => { keys[e.key.toLowerCase()] = true; };
+      const keyUp = (e) => { keys[e.key.toLowerCase()] = false; };
+      window.addEventListener('keydown', keyDown);
+      window.addEventListener('keyup', keyUp);
+
+      function getPt(e) {
+        const r = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: Math.max(12, Math.min(canvas.width - 12, cx - r.left)), y: Math.max(12, Math.min(canvas.height - 12, cy - r.top)) };
+      }
+
+      canvas.addEventListener('mousedown', (e) => { dragging = true; diver = getPt(e); });
+      canvas.addEventListener('mousemove', (e) => { if (dragging) diver = getPt(e); });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      canvas.addEventListener('touchstart', (e) => { e.preventDefault(); dragging = true; diver = getPt(e); }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (dragging) diver = getPt(e); }, { passive: false });
+      window.addEventListener('touchend', () => { dragging = false; });
+
+      document.getElementById('btnRecordPath').addEventListener('click', () => {
+        recording = true; replaying = false; path = [{ ...diver }];
+        statusEl.textContent = '● Recording... Move Diver onto the RELAY switch, then click "Spawn Echo".';
+      });
+
+      document.getElementById('btnSpawnEcho').addEventListener('click', () => {
+        if (path.length < 3) { statusEl.textContent = 'Record a path first by clicking "Record Path" and moving!'; return; }
+        recording = false; replaying = true; replayIdx = 0;
+        statusEl.textContent = '▶ Crimson Echo spawned! Now swim your cyan Diver into the Temporal Zone!';
+      });
+
+      document.getElementById('btnResetEcho').addEventListener('click', () => {
+        recording = false; replaying = false; path = []; echoPos = null;
+        diver = { x: 54, y: canvas.height * 0.65 };
+        statusEl.textContent = 'Chamber reset. Click "Record Path" to begin.';
+      });
+
+      function loop() {
+        // WASD / Arrow movement
+        const spd = 3.2;
+        if (keys['w'] || keys['arrowup']) diver.y = Math.max(12, diver.y - spd);
+        if (keys['s'] || keys['arrowdown']) diver.y = Math.min(canvas.height - 12, diver.y + spd);
+        if (keys['a'] || keys['arrowleft']) diver.x = Math.max(12, diver.x - spd);
+        if (keys['d'] || keys['arrowright']) diver.x = Math.min(canvas.width - 12, diver.x + spd);
+
+        if (recording && path.length < 240) {
+          const last = path[path.length - 1];
+          if (!last || Math.hypot(diver.x - last.x, diver.y - last.y) > 2) path.push({ ...diver });
+        }
+
+        let relayOn = false;
+        if (replaying && path.length > 0) {
+          echoPos = path[replayIdx];
+          replayIdx = (replayIdx + 1) % path.length;
+          if (Math.hypot(echoPos.x - relay.x, echoPos.y - relay.y) < relay.r + 14) relayOn = true;
+        }
+        if (Math.hypot(diver.x - relay.x, diver.y - relay.y) < relay.r + 12) relayOn = true;
+
+        const won = relayOn && Math.hypot(diver.x - zone.x, diver.y - zone.y) < zone.r + 10;
+        if (won) statusEl.textContent = '✓ SYNCHRONIZED! Echo held the Relay & Diver reached the Temporal Zone!';
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Temporal Zone
+        ctx.beginPath(); ctx.arc(zone.x, zone.y, zone.r, 0, Math.PI * 2);
+        ctx.fillStyle = won ? 'rgba(16, 185, 129, 0.35)' : relayOn ? 'rgba(34, 211, 238, 0.25)' : 'rgba(15, 23, 42, 0.7)';
+        ctx.fill(); ctx.strokeStyle = won ? '#10B981' : relayOn ? '#22D3EE' : '#334155'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#ECFEFF'; ctx.font = 'bold 9px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText(won ? 'CLEAR' : relayOn ? 'OPEN' : 'LOCKED', zone.x, zone.y + 3);
+
+        // Relay Switch
+        ctx.strokeStyle = relayOn ? '#F43F5E' : '#22D3EE'; ctx.lineWidth = 2;
+        ctx.strokeRect(relay.x - 14, relay.y - 14, 28, 28);
+        ctx.beginPath(); ctx.arc(relay.x, relay.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = relayOn ? '#F43F5E' : '#1E293B'; ctx.fill();
+        ctx.fillStyle = '#94A3B8'; ctx.fillText('RELAY', relay.x, relay.y - 20);
+
+        // Recorded Path
+        if (path.length > 1) {
+          ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
+          for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        // Live Diver
+        ctx.beginPath(); ctx.arc(diver.x, diver.y, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#22D3EE'; ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+
+        // Crimson Echo
+        if (echoPos) {
+          ctx.beginPath(); ctx.arc(echoPos.x, echoPos.y, 10, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.85)'; ctx.fill(); ctx.strokeStyle = '#FDA4AF'; ctx.lineWidth = 2; ctx.stroke();
+        }
+
+        echoRafId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    /* =========================================================================
+       8. SUBARU'S INFINITE MONDAYS — 5-CHAPTER TIME-LOOP EXPLORER
+       ========================================================================= */
+    const SUBARU_CHAPTERS = [
+      { ch: '01', title: '08:00 AM — The First Awakening', cast: 'Natsuki Subaru & Emilia', trust: 'Emilia Trust +15%', desc: 'Subaru wakes up to an eerily familiar Monday. Players solve opening trivia and notice subtle dialogue anomalies.' },
+      { ch: '02', title: 'Mansion Whispers', cast: 'Rem & Ram', trust: 'Twin Trust ±20%', desc: 'Branching dialogue tests whether players earn Rem and Ram\'s cooperation or trigger a harmless timeline reset.' },
+      { ch: '03', title: 'The Forbidden Library', cast: 'Beatrice', trust: 'Memory Fragment #2', desc: 'Riddle-based deduction puzzle guarded by Beatrice; unlocking her clue reveals a hidden loop rule.' },
+      { ch: '04', title: 'Roswaal\'s Gambits', cast: 'Roswaal', trust: 'Trust Checkpoints', desc: 'High-stakes dialogue confrontation where previously collected memory fragments unlock hidden counter-arguments.' },
+      { ch: '05', title: 'Breaking Monday', cast: 'Full Cast Convergence', trust: 'Final Score & Ending', desc: 'Players synthesize all collected clues and trust alliances to shatter the infinite Monday loop and reach Tuesday.' }
+    ];
+
+    function initSubaruExplorer() {
+      const btnWrap = document.getElementById('subaruChapterBtns');
+      const detailEl = document.getElementById('subaruChapterDetail');
+      const explorer = document.getElementById('subaruExplorer');
+
+      function selectChapter(idx) {
+        const c = SUBARU_CHAPTERS[idx];
+        btnWrap.querySelectorAll('button').forEach((b, i) => {
+          b.className = i === idx
+            ? 'py-2 rounded-lg bg-amber-500 text-slate-950 font-mono text-xs font-bold transition-all'
+            : 'py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-mono text-xs transition-all';
+        });
+        detailEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-display text-sm font-bold text-white">Chapter ${c.ch}: ${c.title}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 font-mono text-[10px]">${c.trust}</span>
+          </div>
+          <p class="font-mono text-[11px] text-violet-300">Key Characters: ${c.cast}</p>
+          <p class="text-slate-300 leading-relaxed">${c.desc}</p>
+        `;
+      }
+
+      btnWrap.innerHTML = SUBARU_CHAPTERS.map((c, i) => `<button data-ch="${i}">CH ${c.ch}</button>`).join('');
+      btnWrap.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => selectChapter(i)));
+      selectChapter(0);
+
+      document.getElementById('triggerLoopResetBtn').addEventListener('click', () => {
+        explorer.classList.remove('glitch-reset');
+        void explorer.offsetWidth;
+        explorer.classList.add('glitch-reset');
+        selectChapter(0);
+        showToast('↺ Timeline Reset to 08:00 AM — Memory Fragments Preserved!');
+      });
+    }
+
+    /* =========================================================================
+       9. INTERACTIVE SKILLS MATRIX (Highlights Matching Cards on Page)
+       ========================================================================= */
+    const SKILLS_PROG = [
+      { name: 'Python', ids: ['neurosight'] },
+      { name: 'Java', ids: ['echoshift'] },
+      { name: 'JavaScript', ids: ['subaru', 'neurosight'] },
+      { name: 'HTML5 / CSS3', ids: ['subaru', 'neurosight', 'portfoliobuilder'] },
+      { name: 'REST APIs', ids: ['neurosight'] },
+      { name: 'localStorage', ids: ['subaru'] },
+      { name: 'Git / GitHub', ids: ['echoshift', 'neurosight'] }
+    ];
+    const SKILLS_DESIGN = [
+      { name: 'Game Design', ids: ['echoshift', 'subaru'] },
+      { name: 'Level Design', ids: ['echoshift'] },
+      { name: 'Figma', ids: ['nuschool', 'grovia', 'vastra', 'portfoliobuilder'] },
+      { name: 'Canva', ids: ['subaru', 'nuschool'] },
+      { name: 'Photography', ids: ['vastra'] },
+      { name: 'Generative AI', ids: ['neurosight'] }
+    ];
+
+    const skillStatusPill = document.getElementById('skillStatusPill');
+
+    function renderSkillGroup(containerId, list) {
+      const wrap = document.getElementById(containerId);
+      list.forEach(sk => {
+        const btn = document.createElement('button');
+        btn.className = 'skill-pill px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-300 hover:border-cyan-400/50 hover:text-white transition-all';
+        btn.textContent = sk.name;
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.skill-pill').forEach(el => el.classList.remove('active-skill'));
+          btn.classList.add('active-skill');
+
+          document.querySelectorAll('.dossier-card').forEach(c => {
+            c.classList.toggle('skill-matched', sk.ids.includes(c.dataset.projectId));
+          });
+
+          const names = sk.ids.map(id => PROJECTS.find(p => p.id === id)?.title).filter(Boolean);
+          skillStatusPill.innerHTML = `<strong class="text-white">${sk.name}</strong> highlighted in: <span class="text-cyan-300">${names.join(' • ')}</span>`;
+        });
+        wrap.appendChild(btn);
+      });
+    }
+    renderSkillGroup('skillsProg', SKILLS_PROG);
+    renderSkillGroup('skillsDesign', SKILLS_DESIGN);
+
+    /* =========================================================================
+       10. SCROLL REVEAL, MOBILE MENU, COPY EMAIL & REWIND LOOP
+       ========================================================================= */
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-16', 'opacity-0'), 2400);
+    }
+
+    document.getElementById('copyEmailBtn').addEventListener('click', () => {
+      const t = document.createElement('textarea');
+      t.value = 'ayushnsingh9@gmail.com';
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      document.body.removeChild(t);
+      showToast('Copied: ayushnsingh9@gmail.com');
+    });
+
+    const rewindLoopBtn = document.getElementById('rewindLoopBtn');
+    rewindLoopBtn.addEventListener('click', () => {
+      rewindLoopBtn.classList.add('rewinding');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('↺ Rewinding timeline to 08:00 AM...');
+      setTimeout(() => rewindLoopBtn.classList.remove('rewinding'), 700);
+    });
+  </script>
+</body>
+</html>
